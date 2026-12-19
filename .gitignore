@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.env
+.pytest_cache/
+.ruff_cache/
+*.db
+*.sqlite3
+logs/
+CODE_STUDY_MAP.md
