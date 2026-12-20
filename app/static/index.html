@@ -783,23 +783,23 @@
       <div class="chat-inner" id="chatInner">
         <!-- 欢迎空态 -->
         <div class="welcome" id="welcomeView">
-          <h1>今天需要处理哪笔售后工单？</h1>
-          <p>支持查订单、查物流、查退款、改地址与发起退款，内置风控校验与高风险二次确认。</p>
+          <h1>请问有什么售后问题需要处理？</h1>
+          <p>支持查询订单、物流与退款进度，以及修改未发货地址和申请退款。</p>
           <div class="prompt-grid">
             <div class="prompt-card" onclick="sendPreset('帮我查一下订单 ORD1002 的物流到哪了')">
-              <div class="prompt-card-title"><span>查询物流进度</span><span class="prompt-card-tag">READ</span></div>
+              <div class="prompt-card-title"><span>查询物流进度</span><span class="prompt-card-tag">物流</span></div>
               <div class="prompt-card-desc">帮我查一下订单 ORD1002 的物流到哪了</div>
             </div>
             <div class="prompt-card" onclick="sendPreset('ORD1001 我买错了不想要了，帮我退款')">
-              <div class="prompt-card-title"><span>申请极速退款</span><span class="prompt-card-tag">HITL 二次确认</span></div>
+              <div class="prompt-card-title"><span>申请极速退款</span><span class="prompt-card-tag">需确认</span></div>
               <div class="prompt-card-desc">ORD1001 我买错了不想要了，帮我退款</div>
             </div>
             <div class="prompt-card" onclick="sendPreset('ORD1002 耳机太贵了不想要了，帮我退款')">
-              <div class="prompt-card-title"><span>大额订单退款</span><span class="prompt-card-tag">风控转人工</span></div>
+              <div class="prompt-card-title"><span>大额订单退款</span><span class="prompt-card-tag">人工审核</span></div>
               <div class="prompt-card-desc">ORD1002 耳机太贵了不想要了，帮我退款</div>
             </div>
             <div class="prompt-card" onclick="sendPreset('帮我查一下订单 ORD9999 的详情')">
-              <div class="prompt-card-title"><span>跨账号订单查询</span><span class="prompt-card-tag">防越权拦截</span></div>
+              <div class="prompt-card-title"><span>跨账号订单查询</span><span class="prompt-card-tag">权限校验</span></div>
               <div class="prompt-card-desc">帮我查一下订单 ORD9999 的详情</div>
             </div>
           </div>
@@ -815,7 +815,7 @@
         </button>
       </div>
       <div class="composer-foot">
-        <span id="sessionHint">新会话 · 自动路由与白名单权限保护已开启</span>
+        <span id="sessionHint">售后工单助手 · 敏感操作需二次确认</span>
         <span>Enter 发送 · Shift+Enter 换行</span>
       </div>
     </div>
@@ -900,26 +900,26 @@
 
     function startNewChat() {
       currentTicketId = null;
-      document.getElementById('sessionHint').textContent = '新会话 · 自动路由与白名单权限保护已开启';
+      document.getElementById('sessionHint').textContent = '售后工单助手 · 敏感操作需二次确认';
       document.getElementById('chatInner').innerHTML = `
         <div class="welcome" id="welcomeView">
-          <h1>今天需要处理哪笔售后工单？</h1>
-          <p>支持查订单、查物流、查退款、改地址与发起退款，内置风控校验与高风险二次确认。</p>
+          <h1>请问有什么售后问题需要处理？</h1>
+          <p>支持查询订单、物流与退款进度，以及修改未发货地址和申请退款。</p>
           <div class="prompt-grid">
             <div class="prompt-card" onclick="sendPreset('帮我查一下订单 ORD1002 的物流到哪了')">
-              <div class="prompt-card-title"><span>查询物流进度</span><span class="prompt-card-tag">READ</span></div>
+              <div class="prompt-card-title"><span>查询物流进度</span><span class="prompt-card-tag">物流</span></div>
               <div class="prompt-card-desc">帮我查一下订单 ORD1002 的物流到哪了</div>
             </div>
             <div class="prompt-card" onclick="sendPreset('ORD1001 我买错了不想要了，帮我退款')">
-              <div class="prompt-card-title"><span>申请极速退款</span><span class="prompt-card-tag">HITL 二次确认</span></div>
+              <div class="prompt-card-title"><span>申请极速退款</span><span class="prompt-card-tag">需确认</span></div>
               <div class="prompt-card-desc">ORD1001 我买错了不想要了，帮我退款</div>
             </div>
             <div class="prompt-card" onclick="sendPreset('ORD1002 耳机太贵了不想要了，帮我退款')">
-              <div class="prompt-card-title"><span>大额订单退款</span><span class="prompt-card-tag">风控转人工</span></div>
+              <div class="prompt-card-title"><span>大额订单退款</span><span class="prompt-card-tag">人工审核</span></div>
               <div class="prompt-card-desc">ORD1002 耳机太贵了不想要了，帮我退款</div>
             </div>
             <div class="prompt-card" onclick="sendPreset('帮我查一下订单 ORD9999 的详情')">
-              <div class="prompt-card-title"><span>跨账号订单查询</span><span class="prompt-card-tag">防越权拦截</span></div>
+              <div class="prompt-card-title"><span>跨账号订单查询</span><span class="prompt-card-tag">权限校验</span></div>
               <div class="prompt-card-desc">帮我查一下订单 ORD9999 的详情</div>
             </div>
           </div>
@@ -1066,9 +1066,9 @@
                 </div>
                 <div class="ta-params">参数：${JSON.stringify(p.arguments)}</div>
                 <div class="ta-actions">
-                  <button class="btn-approve" onclick="confirmAction(this,'${data.ticket_id}','${p.confirm_token}','approve')">批准并执行</button>
+                  <button class="btn-approve" onclick="confirmAction(this,'${data.ticket_id}','${p.confirm_token}','approve')">确认办理</button>
                   <button class="btn-reject" onclick="confirmAction(this,'${data.ticket_id}','${p.confirm_token}','reject')">取消</button>
-                  <span class="ta-note">重复点击将触发 Redis 幂等保护</span>
+                  <span class="ta-note">请核对订单信息后确认</span>
                 </div>
               </div>`;
           }
