@@ -137,9 +137,15 @@ uvicorn app.main:app --reload
 - **Agent 交互工作台**：`http://127.0.0.1:8000/`（含可折叠思考步骤、内联审批确认单、历史工单、坐席与评测抽屉）
 - **Swagger OpenAPI 文档**：`http://127.0.0.1:8000/docs`
 
-### 2. 一键切换生产级 PostgreSQL 16 + Redis 7
+### 2. Docker Compose 一键容器化部署（FastAPI + PostgreSQL 16 + Redis 7）
 ```bash
-docker compose up -d
+cp .env.example .env   # 填入你的 LLM_API_KEY
+docker compose up -d --build
+```
+容器启动后自动连接容器内 `postgres:5432` 与 `redis:6379`，直接访问 `http://127.0.0.1:8000/` 即可。  
+如果只想用 Docker 启动数据库与 Redis、本地热重载跑 Python 代码：
+```bash
+docker compose up -d postgres redis
 pip install -e ".[postgres]"
 # 修改 .env 中的 DATABASE_URL:
 # postgresql+psycopg://ticketflow:ticketflow123@127.0.0.1:5432/ticketflow
