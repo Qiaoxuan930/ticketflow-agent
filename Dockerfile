@@ -15,9 +15,11 @@ RUN mkdir -p app && touch app/__init__.py && \
     pip install --upgrade pip && \
     pip install ".[postgres]"
 
-# 2. 再拷贝业务源码并安装项目本身
+# 2. 再拷贝业务源码（移除空占位包，直接从 /app/app 加载）
 COPY app ./app
-RUN pip install --no-deps .
+RUN pip uninstall -y ticketflow-agent
+
+ENV PYTHONPATH=/app
 
 # 3. 生产安全最佳实践：使用非 root 用户运行服务
 RUN adduser --disabled-password --gecos "" appuser && \
