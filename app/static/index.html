@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TicketFlow Agent</title>
+  <title>TicketFlow 售后工作台</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -748,12 +748,12 @@
       <button class="sb-nav-btn" onclick="openDrawer('metrics')">
         <span class="sb-nav-left">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          评测与运行指标
+          服务运行概览
         </span>
       </button>
       <div class="user-switcher">
-        <span>身份</span>
-        <select id="userId" title="切换登录账号测试跨用户防越权">
+        <span>账号</span>
+        <select id="userId" title="切换当前登录账号">
           <option value="user_001">user_001 (张三)</option>
           <option value="user_002">user_002 (李四)</option>
         </select>
@@ -769,13 +769,13 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
         </button>
         <div class="model-pill">
-          <span>TicketFlow Agent</span>
+          <span>TicketFlow 售后客服</span>
           <span class="sub" id="modelName">连接中</span>
         </div>
       </div>
       <div class="header-right">
-        <button class="ghost-btn" onclick="openDrawer('metrics')">评测报告</button>
-        <a class="ghost-btn" href="/docs" target="_blank">API Docs</a>
+        <button class="ghost-btn" onclick="openDrawer('metrics')">服务概览</button>
+        <a class="ghost-btn" href="/docs" target="_blank">接口文档</a>
       </div>
     </header>
 
@@ -784,23 +784,23 @@
         <!-- 欢迎空态 -->
         <div class="welcome" id="welcomeView">
           <h1>请问有什么售后问题需要处理？</h1>
-          <p>支持查询订单、物流与退款进度，以及修改未发货地址和申请退款。</p>
+          <p>支持查询订单、物流与退款进度，也可以直接申请退款或修改未发货地址。</p>
           <div class="prompt-grid">
             <div class="prompt-card" onclick="sendPreset('帮我查一下订单 ORD1002 的物流到哪了')">
               <div class="prompt-card-title"><span>查询物流进度</span><span class="prompt-card-tag">物流</span></div>
               <div class="prompt-card-desc">帮我查一下订单 ORD1002 的物流到哪了</div>
             </div>
             <div class="prompt-card" onclick="sendPreset('ORD1001 我买错了不想要了，帮我退款')">
-              <div class="prompt-card-title"><span>申请极速退款</span><span class="prompt-card-tag">需确认</span></div>
+              <div class="prompt-card-title"><span>申请订单退款</span><span class="prompt-card-tag">退款</span></div>
               <div class="prompt-card-desc">ORD1001 我买错了不想要了，帮我退款</div>
             </div>
-            <div class="prompt-card" onclick="sendPreset('ORD1002 耳机太贵了不想要了，帮我退款')">
-              <div class="prompt-card-title"><span>大额订单退款</span><span class="prompt-card-tag">人工审核</span></div>
-              <div class="prompt-card-desc">ORD1002 耳机太贵了不想要了，帮我退款</div>
+            <div class="prompt-card" onclick="sendPreset('帮我把订单 ORD1001 的收货地址改成上海市浦东新区张江路88号')">
+              <div class="prompt-card-title"><span>修改收货地址</span><span class="prompt-card-tag">改址</span></div>
+              <div class="prompt-card-desc">帮我把订单 ORD1001 的收货地址改成上海市浦东新区张江路88号</div>
             </div>
-            <div class="prompt-card" onclick="sendPreset('帮我查一下订单 ORD9999 的详情')">
-              <div class="prompt-card-title"><span>跨账号订单查询</span><span class="prompt-card-tag">权限校验</span></div>
-              <div class="prompt-card-desc">帮我查一下订单 ORD9999 的详情</div>
+            <div class="prompt-card" onclick="sendPreset('帮我查一下订单 ORD1003 的详情和退款进度')">
+              <div class="prompt-card-title"><span>查询订单与退款</span><span class="prompt-card-tag">订单</span></div>
+              <div class="prompt-card-desc">帮我查一下订单 ORD1003 的详情和退款进度</div>
             </div>
           </div>
         </div>
@@ -815,7 +815,7 @@
         </button>
       </div>
       <div class="composer-foot">
-        <span id="sessionHint">售后工单助手 · 敏感操作需二次确认</span>
+        <span id="sessionHint">在线售后客服 · 退款与改址操作需本人确认</span>
         <span>Enter 发送 · Shift+Enter 换行</span>
       </div>
     </div>
@@ -898,29 +898,62 @@
       if (w) w.remove();
     }
 
+    const INTENT_LABELS = {
+      order_query: '订单查询',
+      logistics_query: '物流查询',
+      refund_status: '退款进度查询',
+      refund_request: '退款申请',
+      address_change: '修改收货地址',
+      complaint: '客诉处理',
+      human_handoff: '转人工客服',
+      out_of_scope: '超出售后范围',
+      prompt_injection: '异常输入拦截'
+    };
+
+    const TOOL_LABELS = {
+      get_order_detail: '查询订单详情',
+      get_logistics_info: '查询物流轨迹',
+      get_refund_status: '查询退款进度',
+      create_refund_request: '提交退款申请',
+      update_shipping_address: '修改收货地址'
+    };
+
+    const ARG_LABELS = {
+      order_id: '订单号',
+      reason: '退款原因',
+      new_address: '新收货地址'
+    };
+
+    function formatArgsReadable(args) {
+      if (!args || typeof args !== 'object') return '-';
+      return Object.entries(args)
+        .map(([k, v]) => `${ARG_LABELS[k] || k}：${v}`)
+        .join(' · ');
+    }
+
     function startNewChat() {
       currentTicketId = null;
-      document.getElementById('sessionHint').textContent = '售后工单助手 · 敏感操作需二次确认';
+      document.getElementById('sessionHint').textContent = '在线售后客服 · 退款与改址操作需本人确认';
       document.getElementById('chatInner').innerHTML = `
         <div class="welcome" id="welcomeView">
           <h1>请问有什么售后问题需要处理？</h1>
-          <p>支持查询订单、物流与退款进度，以及修改未发货地址和申请退款。</p>
+          <p>支持查询订单、物流与退款进度，也可以直接申请退款或修改未发货地址。</p>
           <div class="prompt-grid">
             <div class="prompt-card" onclick="sendPreset('帮我查一下订单 ORD1002 的物流到哪了')">
               <div class="prompt-card-title"><span>查询物流进度</span><span class="prompt-card-tag">物流</span></div>
               <div class="prompt-card-desc">帮我查一下订单 ORD1002 的物流到哪了</div>
             </div>
             <div class="prompt-card" onclick="sendPreset('ORD1001 我买错了不想要了，帮我退款')">
-              <div class="prompt-card-title"><span>申请极速退款</span><span class="prompt-card-tag">需确认</span></div>
+              <div class="prompt-card-title"><span>申请订单退款</span><span class="prompt-card-tag">退款</span></div>
               <div class="prompt-card-desc">ORD1001 我买错了不想要了，帮我退款</div>
             </div>
-            <div class="prompt-card" onclick="sendPreset('ORD1002 耳机太贵了不想要了，帮我退款')">
-              <div class="prompt-card-title"><span>大额订单退款</span><span class="prompt-card-tag">人工审核</span></div>
-              <div class="prompt-card-desc">ORD1002 耳机太贵了不想要了，帮我退款</div>
+            <div class="prompt-card" onclick="sendPreset('帮我把订单 ORD1001 的收货地址改成上海市浦东新区张江路88号')">
+              <div class="prompt-card-title"><span>修改收货地址</span><span class="prompt-card-tag">改址</span></div>
+              <div class="prompt-card-desc">帮我把订单 ORD1001 的收货地址改成上海市浦东新区张江路88号</div>
             </div>
-            <div class="prompt-card" onclick="sendPreset('帮我查一下订单 ORD9999 的详情')">
-              <div class="prompt-card-title"><span>跨账号订单查询</span><span class="prompt-card-tag">权限校验</span></div>
-              <div class="prompt-card-desc">帮我查一下订单 ORD9999 的详情</div>
+            <div class="prompt-card" onclick="sendPreset('帮我查一下订单 ORD1003 的详情和退款进度')">
+              <div class="prompt-card-title"><span>查询订单与退款</span><span class="prompt-card-tag">订单</span></div>
+              <div class="prompt-card-desc">帮我查一下订单 ORD1003 的详情和退款进度</div>
             </div>
           </div>
         </div>`;
@@ -958,7 +991,7 @@
             <button class="steps-toggle" onclick="this.parentElement.classList.toggle('open')">
               <span class="steps-toggle-left">
                 <span class="pulse-dot"></span>
-                <span class="steps-label">正在分析意图并调度业务工具...</span>
+                <span class="steps-label">正在核实订单并处理中...</span>
               </span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
@@ -985,27 +1018,31 @@
 
       const traces = data.tool_traces || [];
       const sec = (data.total_latency_ms / 1000).toFixed(1);
+      const intentLabel = INTENT_LABELS[data.intent] || data.intent;
       label.textContent = traces.length
-        ? `已完成意图路由（${data.intent}）并调用 ${traces.length} 次工具 · ${sec}s`
-        : `已完成意图判定（${data.intent} · ${data.route_source}）· ${sec}s`;
+        ? `已处理 · ${intentLabel}（查看 ${traces.length} 步操作 · ${sec}s）`
+        : `已分类 · ${intentLabel}（${sec}s）`;
 
       let rows = `
         <div class="step-row">
           <span class="step-line-dot ok"></span>
           <div>
-            <strong>路由与权限收窄</strong> · 意图 <code>${data.intent}</code>（置信度 ${data.confidence}，来源 ${data.route_source}）<br/>
-            <span class="step-code">白名单: [${(data.allowed_tools || []).join(', ')}]</span>
+            <strong>问题分类</strong> · ${intentLabel}（匹配度 ${Math.round((data.confidence || 0) * 100)}%）<br/>
+            <span class="step-code">已启用服务：${(data.allowed_tools || []).map(t => TOOL_LABELS[t] || t).join('、') || '无'}</span>
           </div>
         </div>`;
 
       for (const tr of traces) {
         const cls = tr.ok ? (tr.error_code === 'PENDING_USER_CONFIRMATION' ? 'warn' : 'ok') : 'err';
+        const statusTxt = tr.ok
+          ? (tr.error_code === 'PENDING_USER_CONFIRMATION' ? '待本人确认' : '已完成')
+          : (tr.error_code || '未通过');
         rows += `
           <div class="step-row">
             <span class="step-line-dot ${cls}"></span>
             <div>
-              <strong>调用工具 ${tr.tool_name}</strong> [${tr.risk_level}] · ${tr.ok ? '成功' : (tr.error_code || '失败')} (${tr.latency_ms}ms)<br/>
-              <span class="step-code">${JSON.stringify(tr.arguments)}</span>
+              <strong>${TOOL_LABELS[tr.tool_name] || tr.tool_name}</strong> · ${statusTxt} (${tr.latency_ms}ms)<br/>
+              <span class="step-code">${formatArgsReadable(tr.arguments)}</span>
             </div>
           </div>`;
       }
@@ -1014,7 +1051,7 @@
         rows += `
           <div class="step-row">
             <span class="step-line-dot err"></span>
-            <div><strong>安全/风控兜底</strong> · 已转入人工坐席队列（<code>${data.escalation_reason}</code>）</div>
+            <div><strong>转交人工</strong> · 已分配至人工客服队列（<code>${data.escalation_reason}</code>）</div>
           </div>`;
       }
 
@@ -1061,10 +1098,10 @@
             slot.innerHTML = `
               <div class="tool-approval">
                 <div class="ta-head">
-                  <span>需要你的确认 · ${p.tool_name}</span>
+                  <span>请确认以下操作 · ${TOOL_LABELS[p.tool_name] || p.tool_name}</span>
                   <span style="font-family:var(--font-mono);font-size:11px;font-weight:400;">10 分钟内有效</span>
                 </div>
-                <div class="ta-params">参数：${JSON.stringify(p.arguments)}</div>
+                <div class="ta-params">${formatArgsReadable(p.arguments)}</div>
                 <div class="ta-actions">
                   <button class="btn-approve" onclick="confirmAction(this,'${data.ticket_id}','${p.confirm_token}','approve')">确认办理</button>
                   <button class="btn-reject" onclick="confirmAction(this,'${data.ticket_id}','${p.confirm_token}','reject')">取消</button>
@@ -1110,7 +1147,7 @@
       const wrap = document.createElement('div');
       wrap.className = 'turn-agent';
       const contentHtml = data.idempotent_hit
-        ? `<div class="idem-banner"><strong>幂等锁已生效</strong>：${data.message}</div>`
+        ? `<div class="idem-banner"><strong>重复提交已拦截</strong>：${data.message}</div>`
         : `<div class="md-body">${renderMarkdown(data.message)}</div>` +
           (data.result ? `<div class="step-code" style="margin-top:4px;">${JSON.stringify(data.result)}</div>` : '');
 
@@ -1153,7 +1190,7 @@
         const meta = document.createElement('div');
         meta.className = 'msg-meta';
         meta.style.paddingLeft = '40px';
-        meta.textContent = `审计轨迹：${d.tool_calls.map(t => `${t.tool_name}(${t.success ? 'OK' : t.error_code})`).join(' → ')} · ${d.total_tokens} tokens`;
+        meta.textContent = `处理记录：${d.tool_calls.map(t => `${TOOL_LABELS[t.tool_name] || t.tool_name}(${t.success ? '已完成' : t.error_code})`).join(' → ')}`;
         inner.appendChild(meta);
       }
       refreshHistory(ticketId);
@@ -1212,23 +1249,23 @@
             <button class="btn-approve" style="height:28px;font-size:12px;" onclick="resolveOp('${item.ticket_id}')">处理并关单</button>
           </div>`).join('');
       } else {
-        title.textContent = '运行指标与离线评测';
+        title.textContent = '服务运行概览';
         const res = await fetch('/api/v1/metrics/overview');
         const m = await res.json();
         const rows = (m.recent_eval_runs || []).map(e =>
           `<tr><td>${e.version}</td><td>${e.total_cases}</td><td>${e.intent_accuracy}%</td><td>${e.tool_accuracy}%</td><td>${e.resolution_rate}%</td><td>${e.p95_latency_ms}ms</td></tr>`
-        ).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">暂无评测记录</td></tr>';
+        ).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">暂无质检记录</td></tr>';
 
         body.innerHTML = `
           <div class="kpi-grid">
             <div class="kpi-card"><div class="kpi-label">累计工单数</div><div class="kpi-val">${m.total_tickets}</div></div>
             <div class="kpi-card"><div class="kpi-label">自动解决率</div><div class="kpi-val">${m.auto_resolution_rate_pct}%</div></div>
             <div class="kpi-card"><div class="kpi-label">转人工占比</div><div class="kpi-val">${m.escalation_rate_pct}%</div></div>
-            <div class="kpi-card"><div class="kpi-label">线上 P95 延迟</div><div class="kpi-val">${m.p95_latency_ms}ms</div></div>
+            <div class="kpi-card"><div class="kpi-label">响应 P95 耗时</div><div class="kpi-val">${m.p95_latency_ms}ms</div></div>
           </div>
-          <div style="font-size:12px;font-weight:600;color:var(--text-sec);margin-bottom:8px;">离线评测迭代历史 (eval_runs)</div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-sec);margin-bottom:8px;">历史质检记录</div>
           <table>
-            <thead><tr><th>版本</th><th>样本</th><th>意图</th><th>工具</th><th>E2E</th><th>P95</th></tr></thead>
+            <thead><tr><th>版本</th><th>样本</th><th>分类</th><th>办理</th><th>解决率</th><th>P95</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>`;
       }
