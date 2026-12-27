@@ -121,7 +121,7 @@ open ─▶ processing ─┬─▶ waiting_user_info    （缺失订单号/地�
 
 ### 1. 本地零配置启动
 ```bash
-git clone https://github.com/<your-username>/ticketflow-agent.git
+git clone https://github.com/Qiaoxuan930/ticketflow-agent.git
 cd ticketflow-agent
 
 python -m venv .venv
